@@ -1,0 +1,24 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Pala Pehra Frost Intelligence System
+
+Resources:
+  FrostEngineFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: frost_engine/
+      Handler: app.lambda_handler
+      Runtime: python3.12
+      Timeout: 30
+      Events:
+        HealthCheck:
+          Type: Api
+          Properties:
+            Path: /health
+            Method: get
+
+        RiskPrediction:
+          Type: Api
+          Properties:
+            Path: /risk
+            Method: post

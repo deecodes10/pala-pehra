@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# AWS build files
+.aws-sam/
+
+# Frontend
+node_modules/
+dist/
+
+# Environment variables
+.env
+.env.local
+
+# Local database
+*.db
+*.sqlite3
