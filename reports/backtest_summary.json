@@ -1,0 +1,68 @@
+{
+  "model_version": "heuristic-v1.1",
+  "period_start": "2026-01-01",
+  "period_end": "2026-01-31",
+  "locations": [
+    "Srinagar",
+    "Ludhiana",
+    "Nashik"
+  ],
+  "planned_nights": 93,
+  "evaluated_nights": 93,
+  "skipped_nights": 0,
+  "reference_freezing_air_nights": 28,
+  "forecast_source": "Open-Meteo Previous Runs API, previous_day1",
+  "reference_source": "Open-Meteo Historical Weather API, ERA5-Land, 2m air temperature",
+  "reference_definition": "Overnight minimum 2m air temperature <= 0 C; proxy only, not observed frost.",
+  "warning_definition": "MODERATE or HIGH; baseline raw forecast minimum <= 2 C.",
+  "pala_pehra": {
+    "hits": 28,
+    "false_alarms": 3,
+    "misses": 0,
+    "correct_negatives": 62,
+    "detection_rate_percent": 100.0,
+    "false_alarm_ratio_percent": 9.7,
+    "agreement_percent": 96.8
+  },
+  "baseline": {
+    "hits": 28,
+    "false_alarms": 3,
+    "misses": 0,
+    "correct_negatives": 62,
+    "detection_rate_percent": 100.0,
+    "false_alarm_ratio_percent": 9.7,
+    "agreement_percent": 96.8
+  },
+  "per_location": {
+    "Srinagar": {
+      "evaluated_nights": 31,
+      "hits": 28,
+      "false_alarms": 3,
+      "misses": 0,
+      "correct_negatives": 0,
+      "detection_rate_percent": 100.0,
+      "false_alarm_ratio_percent": 9.7,
+      "agreement_percent": 90.3
+    },
+    "Ludhiana": {
+      "evaluated_nights": 31,
+      "hits": 0,
+      "false_alarms": 0,
+      "misses": 0,
+      "correct_negatives": 31,
+      "detection_rate_percent": null,
+      "false_alarm_ratio_percent": null,
+      "agreement_percent": 100.0
+    },
+    "Nashik": {
+      "evaluated_nights": 31,
+      "hits": 0,
+      "false_alarms": 0,
+      "misses": 0,
+      "correct_negatives": 31,
+      "detection_rate_percent": null,
+      "false_alarm_ratio_percent": null,
+      "agreement_percent": 100.0
+    }
+  }
+}

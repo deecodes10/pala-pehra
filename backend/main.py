@@ -166,3 +166,9 @@ def ask_assistant(data: AssistantRequest):
             status_code=503,
             detail="AI assistant is temporarily unavailable"
         )
+if __package__:
+    from .assistant_voice import router as voice_router
+else:
+    from assistant_voice import router as voice_router
+
+app.include_router(voice_router)

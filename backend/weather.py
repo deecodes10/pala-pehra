@@ -10,6 +10,8 @@ def get_weather(latitude, longitude):
         "longitude": longitude,
         "hourly": "temperature_2m,dew_point_2m,cloud_cover,wind_speed_10m",
         "timezone": "Asia/Kolkata",
+        "temperature_unit": "celsius",
+        "wind_speed_unit": "kmh",
         "forecast_days": 2
     }
 
@@ -18,33 +20,69 @@ def get_weather(latitude, longitude):
 
     return response.json()
 
-def get_night_weather(weather):
-    hourly = weather["hourly"]
 
-    first_date = hourly["time"][0][:10]
+def get_night_weather(weather, night_date=None):
+    """Extract a complete 20:00–08:00 IST window.
 
+    night_date is optional (YYYY-MM-DD) for historical/replay datasets.
+    The live path defaults to the first local date in the forecast.
+    """
+    fields = {
+        "temperature": "temperature_2m",
+        "dew_point": "dew_point_2m",
+        "cloud_cover": "cloud_cover",
+        "wind_speed": "wind_speed_10m"
+    }
+
+    if not isinstance(weather, dict):
+        raise ValueError("Invalid weather response")
+
+    hourly = weather.get("hourly")
+    if not isinstance(hourly, dict):
+        raise ValueError("Missing hourly weather data")
+
+    times = hourly.get("time")
+    if not isinstance(times, list) or not times:
+        raise ValueError("Missing forecast times")
+
+    for field in fields.values():
+        values = hourly.get(field)
+        if not isinstance(values, list) or len(values) != len(times):
+            raise ValueError(f"Missing or incomplete {field} data")
+
+    if not isinstance(times[0], str):
+        raise ValueError("Invalid forecast time")
+
+    first_date = night_date if night_date is not None else times[0][:10]
     start = datetime.fromisoformat(first_date + "T20:00")
-    end = start + timedelta(hours=12)
+
+    by_time = {}
+    for i, value in enumerate(times):
+        if not isinstance(value, str):
+            raise ValueError("Invalid forecast time")
+        timestamp = datetime.fromisoformat(value)
+        if timestamp in by_time:
+            raise ValueError("Duplicate forecast timestamp")
+        by_time[timestamp] = i
 
     night_data = []
-
-    for i, time in enumerate(hourly["time"]):
-        timestamp = datetime.fromisoformat(time)
-
-        if start <= timestamp <= end:
-            night_data.append({
-                "time": time,
-                "temperature": hourly["temperature_2m"][i],
-                "dew_point": hourly["dew_point_2m"][i],
-                "cloud_cover": hourly["cloud_cover"][i],
-                "wind_speed": hourly["wind_speed_10m"][i]
-            })
+    for offset in range(13):
+        timestamp = start + timedelta(hours=offset)
+        if timestamp not in by_time:
+            raise ValueError(f"Missing overnight reading: {timestamp.isoformat()}")
+        i = by_time[timestamp]
+        record = {"time": times[i]}
+        for name, field in fields.items():
+            value = hourly[field][i]
+            if value is None:
+                raise ValueError(f"Missing {field} at {times[i]}")
+            record[name] = value
+        night_data.append(record)
 
     return night_data
 
+
 if __name__ == "__main__":
     weather = get_weather(19.9975, 73.7898)
-    night_weather = get_night_weather(weather)
-
-    for hour in night_weather:
+    for hour in get_night_weather(weather):
         print(hour)
