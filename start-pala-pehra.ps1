@@ -60,7 +60,7 @@ try {
         Pop-Location
     }
 
-    Start-ServiceWindow -Directory (Join-Path $root 'aws') -Command "sam local start-api --port 3001"
+    Start-ServiceWindow -Directory (Join-Path $root 'aws') -Command "sam local start-api --port 3001 --warm-containers EAGER"
     Wait-ForService -Name 'AWS frost engine' -Url 'http://127.0.0.1:3001/health'
 
     Start-ServiceWindow -Directory $root -Command "& '.\.venv\Scripts\python.exe' -m uvicorn main:app --app-dir backend --port 8000"
